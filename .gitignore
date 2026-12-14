@@ -1,0 +1,18 @@
+# Runtime state & dynamically generated mount trees
+.state/
+skip_mount
+disable
+remove
+system/
+product/
+system_ext/
+vendor/
+odm/
+mi_ext/
+*.tmp
+*.log
+
+# Font binaries (not tracked in public source repo)
+assets/*.ttf
+assets/*.otf
+assets/*.ttc
