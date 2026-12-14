@@ -26,7 +26,7 @@
   - 可变字重轴（`wght`）覆盖 HyperOS 150–700 区间（常规默认 330），支持系统字体大小调节、字体粗细无级调节与文本排版优化开关。
 - **纯同名覆盖，零 XML 修改**
   - 不修改系统 `font_fallback.xml` / `fonts.xml`，具备良好的跨机型通用性与抗小版本 OTA 能力。
-  - 自动识别当前挂载环境，兼容 **NoMount**（独立分区根路径 VFS 重定向）、**Hybrid Mount**、**Mountify**、**meta-overlayfs** 以及 **Magisk**。
+  - 自动识别当前挂载环境，兼容 **NoMount**（独立分区根路径 VFS 重定向）、**Hybrid Mount**、**Mountify**、**meta-overlayfs** 等常见挂载元模块及 Magisk 标准挂载。
 - **安装自动切换默认字体**
   - 刷入时若检测到当前正在使用第三方主题字体或小米兰亭 Pro，自动切换回系统默认字体（MiSans），并同步系统设置页字体选中状态与主题运行时配置。
 - **双重防砖保护与三态状态显示**
