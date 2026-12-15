@@ -393,9 +393,9 @@ osf_build_mount_tree() {
         osf_link_font "$MODDIR/assets/MiSansVF.ttf" "$OSF_REAL_TC" "$mode" || return 1
     fi
 
-    # 4. Optional Monospace override (DroidSansMono.ttf -> hardlink to OPPO Serif Latin VF)
+    # 4. Optional Monospace override (DroidSansMono.ttf -> hardlink to full OPPO Serif VF covering both Latin & CJK)
     if [ "$REPLACE_MONOSPACE" = "1" ] && [ -n "$OSF_REAL_MONO" ]; then
-        osf_link_font "$MODDIR/assets/MiSansLatinVF.ttf" "$OSF_REAL_MONO" "$mode" || return 1
+        osf_link_font "$MODDIR/assets/MiSansVF.ttf" "$OSF_REAL_MONO" "$mode" || return 1
     fi
 
     local top
