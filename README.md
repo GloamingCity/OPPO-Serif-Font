@@ -2,6 +2,8 @@
 
 适用于小米 HyperOS 的 Systemless 字体模块，将系统默认字体替换为 **OPPO Serif**。
 
+本模块开发由Gemini 4 Neon完成。
+
 > **测试声明**  
 > 本模块仅在 **REDMI K100 Pro MAX**（系统版本 **HyperOS 4.0.9.0**）上测试通过，其他机型或系统版本请自行测试并做好备份。
 
