@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>OPPO Serif Font</title>
+<style>
+  :root {
+    --bg: #f4f5f8;
+    --card: #ffffff;
+    --card-muted: #f7f8fb;
+    --text: #15181e;
+    --text-sub: #667085;
+    --border: rgba(15, 23, 42, 0.07);
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --ok: #15803d;
+    --ok-bg: #ecfdf3;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --err: #b91c1c;
+    --err-bg: #fef2f2;
+    --switch-off: #d1d5db;
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    --radius: 20px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1116;
+      --card: #181b23;
+      --card-muted: #1f232d;
+      --text: #f3f4f6;
+      --text-sub: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --ok: #4ade80;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --err: #f87171;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --switch-off: #374151;
+      --shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "MiSans", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 2px 2px;
+  }
+  .title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .ver-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .icon-btn:active { opacity: 0.72; }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+    letter-spacing: 0.02em;
+  }
+
+  /* Status Banner */
+  .status-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .status-banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .status-banner.fused { background: var(--warn-bg); color: var(--warn); }
+  .status-banner.incompat { background: var(--err-bg); color: var(--err); }
+  .status-dot {
+    font-size: 18px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .status-main {
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .status-sub {
+    font-size: 12px;
+    opacity: 0.88;
+    margin-top: 3px;
+    line-height: 1.45;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .meta-item {
+    background: var(--card-muted);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .meta-label {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+  .meta-val {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 2px;
+    word-break: break-all;
+  }
+
+  /* Reboot Banner */
+  .reboot-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .reboot-bar.show { display: flex; }
+  .reboot-text {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .reboot-btn {
+    border: none;
+    background: var(--warn);
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* Toggle Rows */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 0;
+  }
+  .row + .row {
+    border-top: 1px solid var(--border);
+  }
+  .row:first-of-type { padding-top: 2px; }
+  .row:last-of-type { padding-bottom: 2px; }
+  .row-info { flex: 1; min-width: 0; }
+  .row-title {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .row-desc {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--card-muted);
+    color: var(--text-sub);
+  }
+  .tag.live { background: var(--ok-bg); color: var(--ok); }
+  .tag.reboot { background: var(--warn-bg); color: var(--warn); }
+
+  /* Switch */
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--switch-off);
+    border-radius: 999px;
+    transition: background 0.2s ease;
+    cursor: pointer;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    top: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+  .switch input:checked + .slider {
+    background: var(--accent);
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+  .switch input:disabled + .slider {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Action buttons */
+  .btn-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .action-btn {
+    border: 1px solid var(--border);
+    background: var(--card-muted);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 12px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .action-btn.highlight {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+  }
+  .action-btn:active { opacity: 0.72; }
+  .action-btn:disabled { opacity: 0.45; }
+
+  /* Diagnostic list */
+  .diag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .diag-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    background: var(--card-muted);
+    border-radius: 10px;
+  }
+  .diag-k { color: var(--text-sub); flex-shrink: 0; }
+  .diag-v {
+    text-align: right;
+    word-break: break-all;
+    font-weight: 500;
+  }
+  .diag-v.ok { color: var(--ok); }
+  .diag-v.err { color: var(--err); }
+
+  details {
+    margin-top: 10px;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    user-select: none;
+    padding: 4px 0;
+  }
+  pre.log-box {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: var(--card-muted);
+    border-radius: 12px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-sub);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 23, 30, 0.92);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 99;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-sub);
+    padding-top: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-wrap">
+        <h1 class="title">OPPO Serif Font</h1>
+        <span class="ver-pill" id="verPill">v1.2</span>
+      </div>
+      <button class="icon-btn" id="refreshBtn" onclick="loadStatus(true)">刷新</button>
+    </div>
+
+    <!-- Reboot notice bar -->
+    <div class="reboot-bar" id="rebootBar">
+      <div class="reboot-text">等宽字体配置已变更，重启手机后生效</div>
+      <button class="reboot-btn" onclick="triggerReboot()">立即重启</button>
+    </div>
+
+    <!-- Status overview -->
+    <div class="card">
+      <div class="status-banner ok" id="statusBanner">
+        <div class="status-dot" id="statusIcon">⏳</div>
+        <div>
+          <div class="status-main" id="statusTitle">正在读取模块状态...</div>
+          <div class="status-sub" id="statusSub">请稍候</div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">系统版本</div>
+          <div class="meta-val" id="metaOs">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">挂载环境</div>
+          <div class="meta-val" id="metaMount">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">系统默认字体</div>
+          <div class="meta-val" id="metaDefaultFont">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">GMS 字体锁定</div>
+          <div class="meta-val" id="metaGms">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature toggles -->
+    <div class="card">
+      <div class="card-title">字体策略开关</div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">
+            屏蔽 GMS Google Sans 字体
+            <span class="tag live">免重启生效</span>
+          </div>
+          <div class="row-desc">
+            让 Gemini、Play 商店等 Google 应用西文与数字回退为 OPPO Serif；保留代码等宽（Google Sans Code）与 Emoji。切换后重启对应应用即刻生效。
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleGms" onchange="onToggleGms(this)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">
+            覆盖系统等宽字体 (DroidSansMono)
+            <span class="tag reboot">需重启生效</span>
+          </div>
+          <div class="row-desc">
+            使 KernelSU 刷写日志等调用系统 monospace 的界面也显示 OPPO Serif。因 OPPO Serif 为比例字宽，可能影响终端或代码表格的列对齐。
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleMono" onchange="onToggleMono(this)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="card">
+      <div class="card-title">快捷维护</div>
+      <div class="btn-group">
+        <button class="action-btn" id="btnSwitchDefault" onclick="onSwitchDefault()">切回默认 MiSans</button>
+        <button class="action-btn" id="btnRecheck" onclick="onRecheck()">重新校验 / 清熔断</button>
+      </div>
+    </div>
+
+    <!-- Fuse details (shown only when fused) -->
+    <div class="card" id="fuseCard" style="display:none;">
+      <div class="card-title">防砖熔断诊断记录</div>
+      <pre class="log-box" id="fuseInfoBox"></pre>
+    </div>
+
+    <!-- Diagnostics & Logs -->
+    <div class="card">
+      <div class="card-title">兼容性体检与日志</div>
+      <div class="diag-list" id="diagList"></div>
+      <details>
+        <summary>查看最近运行日志</summary>
+        <pre class="log-box" id="logBox">暂无日志</pre>
+      </details>
+    </div>
+
+    <div class="footer-note">OPPO Serif Font · Author: GloamingCity</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const API_SCRIPT = '/data/adb/modules/oppo-serif-font/webui_api.sh';
+  let cbCounter = 0;
+  let busy = false;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!msg) return;
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function execShell(cmd) {
+    return new Promise((resolve, reject) => {
+      if (typeof window.ksu === 'undefined' || typeof window.ksu.exec !== 'function') {
+        reject(new Error('请在 KernelSU / APatch WebUI 环境中打开'));
+        return;
+      }
+      const cbName = `__osf_cb_${Date.now()}_${++cbCounter}`;
+      window[cbName] = (errno, stdout, stderr) => {
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        resolve({ errno: Number(errno), stdout: String(stdout ?? ''), stderr: String(stderr ?? '') });
+      };
+      try {
+        window.ksu.exec(cmd, '{}', cbName);
+      } catch (err) {
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        reject(err);
+      }
+    });
+  }
+
+  async function callApi(action, arg = '') {
+    const cmd = arg !== ''
+      ? `sh "${API_SCRIPT}" ${action} ${arg}`
+      : `sh "${API_SCRIPT}" ${action}`;
+    const res = await execShell(cmd);
+    const out = (res.stdout || '').trim();
+    if (!out) {
+      throw new Error(res.stderr || `脚本执行失败 (code=${res.errno})`);
+    }
+    const lastLine = out.split('\n').pop();
+    return JSON.parse(lastLine);
+  }
+
+  function setBusy(state) {
+    busy = state;
+    document.getElementById('toggleGms').disabled = state;
+    document.getElementById('toggleMono').disabled = state;
+    document.getElementById('btnSwitchDefault').disabled = state;
+    document.getElementById('btnRecheck').disabled = state;
+    document.getElementById('refreshBtn').disabled = state;
+  }
+
+  function renderDiag(compat) {
+    const list = document.getElementById('diagList');
+    const items = [
+      { k: '内置主字体', v: compat.sc_asset ? '完整' : '缺失或损坏', ok: compat.sc_asset },
+      { k: '内置拉丁字体', v: compat.latin_asset ? '完整' : '缺失或损坏', ok: compat.latin_asset },
+      { k: '主字体目标', v: compat.real_sc || '未检测到', ok: !!compat.real_sc },
+      { k: '拉丁字体目标', v: compat.real_latin || '未检测到（可选）', ok: true },
+      { k: '繁体字体目标', v: compat.real_tc || '未检测到（可选）', ok: true },
+      { k: '等宽字体目标', v: compat.real_mono || '未检测到（可选）', ok: true },
+      { k: '生效字体 XML', v: compat.active_xml || '未检测到', ok: !!compat.active_xml },
+    ];
+    list.innerHTML = items.map(it => (
+      `<div class="diag-item">` +
+        `<span class="diag-k">${escapeHtml(it.k)}</span>` +
+        `<span class="diag-v ${it.ok ? 'ok' : 'err'}">${escapeHtml(it.v)}</span>` +
+      `</div>`
+    )).join('');
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderState(data) {
+    document.getElementById('verPill').textContent = 'v' + (data.version || '1.2');
+
+    const banner = document.getElementById('statusBanner');
+    const icon = document.getElementById('statusIcon');
+    const title = document.getElementById('statusTitle');
+    const sub = document.getElementById('statusSub');
+
+    banner.className = 'status-banner ' + (data.status_mode === 'fused' ? 'fused' : (data.status_mode === 'incompat' || data.skip_mount ? 'incompat' : 'ok'));
+    if (data.status_mode === 'fused') {
+      icon.textContent = '⚠️';
+      title.textContent = '本次已防砖熔断并跳过挂载';
+      sub.textContent = '检测到上次启动异常中断。排查后直接重启会自动重试，也可点击下方「重新校验」。';
+    } else if (data.status_mode === 'incompat' || data.skip_mount) {
+      icon.textContent = '❌';
+      title.textContent = '不兼容当前版本系统';
+      sub.textContent = (data.compat && data.compat.fail_reason) ? data.compat.fail_reason : '系统字体架构不满足条件，已安全跳过挂载。';
+    } else {
+      icon.textContent = '✅';
+      title.textContent = '已适配当前版本系统';
+      sub.textContent = '系统默认字体已替换为 OPPO Serif。';
+    }
+
+    document.getElementById('metaOs').textContent = data.os_version || '未知';
+
+    let mountText = data.metamodule && data.metamodule !== 'none' ? data.metamodule : '标准挂载';
+    if (data.nomount_count >= 0) {
+      mountText += ` · ${data.nomount_count} 注入点`;
+    }
+    document.getElementById('metaMount').textContent = mountText;
+
+    const btnDef = document.getElementById('btnSwitchDefault');
+    if (data.third_party_theme_font) {
+      document.getElementById('metaDefaultFont').textContent = '第三方主题字体';
+      btnDef.classList.add('highlight');
+    } else {
+      document.getElementById('metaDefaultFont').textContent = '默认 MiSans';
+      btnDef.classList.remove('highlight');
+    }
+
+    if (!data.gms || !data.gms.exists) {
+      document.getElementById('metaGms').textContent = '未检测到 GMS';
+    } else if (data.config.block_gms_fonts) {
+      document.getElementById('metaGms').textContent = `已锁定 ${data.gms.locked}/${data.gms.total}`;
+    } else {
+      document.getElementById('metaGms').textContent = `未屏蔽 (${data.gms.total})`;
+    }
+
+    document.getElementById('toggleGms').checked = !!(data.config && data.config.block_gms_fonts);
+    document.getElementById('toggleMono').checked = !!(data.config && data.config.replace_monospace);
+
+    const rebootBar = document.getElementById('rebootBar');
+    if (data.reboot_required) {
+      rebootBar.classList.add('show');
+    } else {
+      rebootBar.classList.remove('show');
+    }
+
+    const fuseCard = document.getElementById('fuseCard');
+    if (data.fuse_info) {
+      fuseCard.style.display = 'block';
+      document.getElementById('fuseInfoBox').textContent = data.fuse_info;
+    } else {
+      fuseCard.style.display = 'none';
+    }
+
+    if (data.compat) renderDiag(data.compat);
+    document.getElementById('logBox').textContent = data.recent_log || '暂无运行日志';
+  }
+
+  async function loadStatus(notify = false) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const data = await callApi('status');
+      renderState(data);
+      if (notify) showToast('状态已刷新');
+    } catch (err) {
+      document.getElementById('statusBanner').className = 'status-banner incompat';
+      document.getElementById('statusIcon').textContent = '❌';
+      document.getElementById('statusTitle').textContent = '读取状态失败';
+      document.getElementById('statusSub').textContent = err.message || String(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onToggleGms(el) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const data = await callApi('set_gms', el.checked ? '1' : '0');
+      renderState(data);
+      showToast(data.message);
+    } catch (err) {
+      el.checked = !el.checked;
+      showToast('操作失败: ' + (err.message || err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onToggleMono(el) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const data = await callApi('set_mono', el.checked ? '1' : '0');
+      renderState(data);
+      showToast(data.message);
+    } catch (err) {
+      el.checked = !el.checked;
+      showToast('操作失败: ' + (err.message || err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onSwitchDefault() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const data = await callApi('switch_default_font');
+      renderState(data);
+      showToast(data.message);
+    } catch (err) {
+      showToast('切换失败: ' + (err.message || err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onRecheck() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const data = await callApi('recheck');
+      renderState(data);
+      showToast(data.message);
+    } catch (err) {
+      showToast('校验失败: ' + (err.message || err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function triggerReboot() {
+    if (busy) return;
+    if (!confirm('确认现在重启手机以应用等宽字体配置变更吗？')) return;
+    setBusy(true);
+    try {
+      const data = await callApi('reboot');
+      showToast(data.message || '正在重启...');
+    } catch (err) {
+      setBusy(false);
+      showToast('重启失败: ' + (err.message || err));
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      if (window.ksu && typeof window.ksu.fullScreen === 'function') {
+        window.ksu.fullScreen(false);
+      }
+    } catch (_) {}
+    loadStatus(false);
+  });
+</script>
+</body>
+</html>

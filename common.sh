@@ -3,14 +3,52 @@
 
 DESC_OK="✅ 已适配当前版本系统。替换小米系统字体为 OPPO Serif。"
 DESC_INCOMPAT="❌ 不兼容当前版本系统。"
-DESC_FUSED="⚠️ 检测到上次启动异常，本次已防砖熔断并跳过挂载。可点击「操作」查看诊断，下次重启将自动重新尝试。"
+DESC_FUSED="⚠️ 检测到上次启动异常，本次已防砖熔断并跳过挂载。可点击「打开」查看诊断，下次重启将自动重新尝试。"
 
 OSF_STATE_DIR="$MODDIR/.state"
 OSF_LOG="$OSF_STATE_DIR/module.log"
+OSF_CONFIG_DIR="/data/adb/oppo_serif_font"
+OSF_CONFIG_FILE="$OSF_CONFIG_DIR/config.prop"
+OSF_GMS_FONT_DIR="/data/data/com.google.android.gms/files/fonts/opentype"
+
+# Default feature toggles (both enabled by default)
+BLOCK_GMS_FONTS=1
+REPLACE_MONOSPACE=1
 
 osf_init_env() {
-    mkdir -p "$OSF_STATE_DIR" 2>/dev/null
-    chmod 0755 "$OSF_STATE_DIR" 2>/dev/null
+    mkdir -p "$OSF_STATE_DIR" "$OSF_CONFIG_DIR" 2>/dev/null
+    chmod 0755 "$OSF_STATE_DIR" "$OSF_CONFIG_DIR" 2>/dev/null
+}
+
+osf_load_config() {
+    BLOCK_GMS_FONTS=1
+    REPLACE_MONOSPACE=1
+    if [ -f "$OSF_CONFIG_FILE" ]; then
+        local k v
+        while IFS='=' read -r k v || [ -n "$k" ]; do
+            case "$k" in
+                BLOCK_GMS_FONTS)
+                    v="$(printf '%s' "$v" | tr -d ' \r\n')"
+                    [ "$v" = "0" ] && BLOCK_GMS_FONTS=0 || BLOCK_GMS_FONTS=1
+                    ;;
+                REPLACE_MONOSPACE)
+                    v="$(printf '%s' "$v" | tr -d ' \r\n')"
+                    [ "$v" = "0" ] && REPLACE_MONOSPACE=0 || REPLACE_MONOSPACE=1
+                    ;;
+            esac
+        done < "$OSF_CONFIG_FILE"
+    else
+        osf_save_config
+    fi
+}
+
+osf_save_config() {
+    mkdir -p "$OSF_CONFIG_DIR" 2>/dev/null
+    {
+        printf 'BLOCK_GMS_FONTS=%s\n' "$BLOCK_GMS_FONTS"
+        printf 'REPLACE_MONOSPACE=%s\n' "$REPLACE_MONOSPACE"
+    } > "$OSF_CONFIG_FILE.tmp" 2>/dev/null && mv -f "$OSF_CONFIG_FILE.tmp" "$OSF_CONFIG_FILE" 2>/dev/null
+    chmod 0644 "$OSF_CONFIG_FILE" 2>/dev/null
 }
 
 osf_log() {
@@ -250,6 +288,7 @@ osf_check_system_compat() {
     OSF_REAL_SC=""
     OSF_REAL_LATIN=""
     OSF_REAL_TC=""
+    OSF_REAL_MONO=""
     OSF_ACTIVE_XML=""
 
     # 1. Verify bundled font assets
@@ -279,9 +318,10 @@ osf_check_system_compat() {
         return 1
     fi
 
-    # Resolve optional companion VF fonts
+    # Resolve optional companion fonts
     OSF_REAL_LATIN="$(osf_resolve_real_font MiSansLatinVF.ttf)"
     OSF_REAL_TC="$(osf_resolve_real_font MiSansTCVF.ttf)"
+    OSF_REAL_MONO="$(osf_resolve_real_font DroidSansMono.ttf)"
 
     # Ensure target partition path is mountable
     local mode
@@ -331,6 +371,7 @@ osf_link_font() {
 
 osf_build_mount_tree() {
     local mode
+    osf_load_config
     mode="$(osf_detect_layout_mode)"
 
     chmod 0644 "$MODDIR/assets/MiSansVF.ttf" "$MODDIR/assets/MiSansLatinVF.ttf" 2>/dev/null
@@ -352,6 +393,11 @@ osf_build_mount_tree() {
         osf_link_font "$MODDIR/assets/MiSansVF.ttf" "$OSF_REAL_TC" "$mode" || return 1
     fi
 
+    # 4. Optional Monospace override (DroidSansMono.ttf -> hardlink to OPPO Serif Latin VF)
+    if [ "$REPLACE_MONOSPACE" = "1" ] && [ -n "$OSF_REAL_MONO" ]; then
+        osf_link_font "$MODDIR/assets/MiSansLatinVF.ttf" "$OSF_REAL_MONO" "$mode" || return 1
+    fi
+
     local top
     for top in system product system_ext vendor odm mi_ext; do
         if [ -d "$MODDIR/$top" ]; then
@@ -359,7 +405,7 @@ osf_build_mount_tree() {
         fi
     done
 
-    printf '%s|%s|%s|%s\n' "$mode" "$OSF_REAL_SC" "$OSF_REAL_LATIN" "$OSF_REAL_TC" > "$OSF_STATE_DIR/layout_sig" 2>/dev/null
+    printf '%s|%s|%s|%s|%s|%s\n' "$mode" "$OSF_REAL_SC" "$OSF_REAL_LATIN" "$OSF_REAL_TC" "$REPLACE_MONOSPACE" "$OSF_REAL_MONO" > "$OSF_STATE_DIR/layout_sig" 2>/dev/null
     return 0
 }
 
@@ -393,12 +439,10 @@ osf_is_third_party_theme_font_active() {
 
 osf_switch_to_default_misans() {
     # Replicates HyperOS 4's complete state transition when switching back to default MiSans
-    # 1. Remove third-party / MiLanPro font override directory
     if [ -d "/data/system/theme/fonts" ]; then
         rm -rf "/data/system/theme/fonts" 2>/dev/null
     fi
 
-    # 2. Point WebView font symlink back to /system/fonts/MiSansVF.ttf
     if [ -d "/data/system/fonts/theme_webview" ]; then
         local owner_spec=""
         owner_spec="$(stat -c '%u:%g' /data/system/fonts 2>/dev/null)"
@@ -412,15 +456,12 @@ osf_switch_to_default_misans() {
         chcon -h u:object_r:theme_data_file:s0 "/data/system/fonts/theme_webview/Roboto-Regular.ttf" 2>/dev/null || true
     fi
 
-    # 3. Reset global default font flag
     if command -v settings >/dev/null 2>&1; then
         settings put global is_default_font 1 2>/dev/null || true
     fi
 
-    # 4. Sync Settings font picker UI selection (LOCAL_FONT_SP.xml -> current_font_id=10)
     local sp_file="/data/user_de/0/com.android.settings/shared_prefs/LOCAL_FONT_SP.xml"
     if [ -f "$sp_file" ]; then
-        # Stop Settings first so cached in-memory SharedPreferences won't overwrite our edit
         command -v am >/dev/null 2>&1 && am force-stop com.android.settings 2>/dev/null || true
         local sp_owner sp_ctx
         sp_owner="$(stat -c '%u:%g' "$sp_file" 2>/dev/null)"
@@ -435,7 +476,6 @@ osf_switch_to_default_misans() {
         esac
     fi
 
-    # 5. Sync Theme runtime font state (runtime_data.properties -> default.mrm / local_id=10)
     local rt_file="/data/system/theme/.runtime/runtime_data.properties"
     if [ -f "$rt_file" ]; then
         local rt_owner rt_ctx now_ms
@@ -461,8 +501,6 @@ osf_switch_to_default_misans() {
     fi
 }
 
-OSF_GMS_FONT_DIR="/data/data/com.google.android.gms/files/fonts/opentype"
-
 osf_chattr() {
     if command -v chattr >/dev/null 2>&1; then
         chattr "$@" 2>/dev/null
@@ -473,6 +511,27 @@ osf_chattr() {
     else
         return 1
     fi
+}
+
+osf_count_gms_google_sans() {
+    OSF_GMS_TOTAL_COUNT=0
+    OSF_GMS_LOCKED_COUNT=0
+    [ -d "$OSF_GMS_FONT_DIR" ] || return 0
+    local f base owner perm
+    for f in "$OSF_GMS_FONT_DIR"/Google_Sans*.ttf; do
+        [ -f "$f" ] || continue
+        base="${f##*/}"
+        case "$base" in
+            Google_Sans_Code*) continue ;;
+        esac
+        OSF_GMS_TOTAL_COUNT=$((OSF_GMS_TOTAL_COUNT + 1))
+        owner="$(stat -c '%u:%g' "$f" 2>/dev/null)"
+        perm="$(stat -c '%a' "$f" 2>/dev/null)"
+        if [ "$owner" = "0:0" ] && [ "$perm" = "0" ]; then
+            OSF_GMS_LOCKED_COUNT=$((OSF_GMS_LOCKED_COUNT + 1))
+        fi
+    done
+    return 0
 }
 
 osf_block_gms_google_sans() {

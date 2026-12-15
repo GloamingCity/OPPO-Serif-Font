@@ -1,11 +1,11 @@
 #!/system/bin/sh
 # service.sh - Fallback watchdog disarmament & periodic GMS Google Sans guard.
-# Waits for sys.boot_completed=1 plus a brief stability window before clearing boot_pending.
 
 MODDIR="${0%/*}"
 . "$MODDIR/common.sh"
 
 osf_init_env
+osf_load_config
 
 i=0
 while [ "$i" -lt 90 ]; do
@@ -24,11 +24,13 @@ if [ "$(getprop sys.boot_completed 2>/dev/null)" = "1" ]; then
     fi
     osf_sync_desc_from_status
 
-    # Catch any newly downloaded GMS Google Sans weights when module is active
+    # Apply GMS Google Sans policy when module is active
     if [ ! -f "$MODDIR/skip_mount" ] && [ -d "$OSF_GMS_FONT_DIR" ]; then
-        osf_block_gms_google_sans
-        if [ "$OSF_GMS_NEWLY_BLOCKED" -gt 0 ]; then
-            osf_log "service.sh: newly blocked $OSF_GMS_NEWLY_BLOCKED GMS Google Sans font(s) (total=$OSF_GMS_BLOCKED_COUNT)"
+        if [ "$BLOCK_GMS_FONTS" = "1" ]; then
+            osf_block_gms_google_sans
+            if [ "$OSF_GMS_NEWLY_BLOCKED" -gt 0 ]; then
+                osf_log "service.sh: newly blocked $OSF_GMS_NEWLY_BLOCKED GMS Google Sans font(s) (total=$OSF_GMS_BLOCKED_COUNT)"
+            fi
         fi
     fi
 fi

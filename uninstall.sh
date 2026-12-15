@@ -5,5 +5,5 @@ if [ -f "$MODDIR/common.sh" ]; then
     . "$MODDIR/common.sh"
     osf_restore_gms_google_sans
 fi
-rm -rf "$MODDIR/.state" 2>/dev/null
+rm -rf "$MODDIR/.state" "/data/adb/oppo_serif_font" 2>/dev/null
 exit 0
