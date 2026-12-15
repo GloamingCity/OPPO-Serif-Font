@@ -427,7 +427,7 @@
           <div class="meta-val" id="metaMount">-</div>
         </div>
         <div class="meta-item">
-          <div class="meta-label">系统默认字体</div>
+          <div class="meta-label">主题字体状态</div>
           <div class="meta-val" id="metaDefaultFont">-</div>
         </div>
         <div class="meta-item">
@@ -478,7 +478,7 @@
     <div class="card">
       <div class="card-title">快捷维护</div>
       <div class="btn-group">
-        <button class="action-btn" id="btnSwitchDefault" onclick="onSwitchDefault()">切回默认 MiSans</button>
+        <button class="action-btn" id="btnSwitchDefault" onclick="onSwitchDefault()">清除第三方主题字体</button>
         <button class="action-btn" id="btnRecheck" onclick="onRecheck()">重新校验 / 清熔断</button>
       </div>
     </div>
@@ -620,10 +620,10 @@
 
     const btnDef = document.getElementById('btnSwitchDefault');
     if (data.third_party_theme_font) {
-      document.getElementById('metaDefaultFont').textContent = '第三方主题字体';
+      document.getElementById('metaDefaultFont').textContent = '第三方字体遮挡';
       btnDef.classList.add('highlight');
     } else {
-      document.getElementById('metaDefaultFont').textContent = '默认 MiSans';
+      document.getElementById('metaDefaultFont').textContent = '默认槽位 (OPPO Serif)';
       btnDef.classList.remove('highlight');
     }
 

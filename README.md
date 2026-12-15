@@ -31,7 +31,7 @@
   - 在 KernelSU / APatch 模块列表点击「打开」即可进入 WebUI 面板（支持系统深浅色自适应），配置持久化存储于 `/data/adb/oppo_serif_font/config.prop`（覆盖升级模块保留配置，卸载自动清理）。
   - **屏蔽 GMS Google Sans 字体（默认开启，免重启生效）**：精准屏蔽 GMS 动态下载的 `Google_Sans`、`Google_Sans_Text`、`Google_Sans_Flex`，使 Gemini、Play 商店等应用的西文与数字回退为 OPPO Serif；保留 `Google_Sans_Code`（代码等宽）与 `Noto_COLR_Emoji_Compat`（Emoji）。切换后重启对应应用即刻生效；模块卸载、不兼容或防砖熔断时自动无损还原。
   - **覆盖系统等宽字体 `DroidSansMono.ttf`（默认开启，需重启生效）**：使 KernelSU 刷写日志等调用系统 `monospace` 的界面也显示 OPPO Serif；关闭后恢复原生等宽字体。
-  - **可视化诊断与维护**：实时展示系统版本、元模块与 NoMount 注入点数、逐项兼容性体检、熔断记录与运行日志，并提供一键切回默认 MiSans 与重新校验按钮。
+  - **可视化诊断与维护**：实时展示系统版本、元模块与 NoMount 注入点数、逐项兼容性体检、熔断记录与运行日志，并提供一键清除第三方主题字体与重新校验按钮。
 - **安装自动切换默认字体**
   - 刷入时若检测到当前正在使用第三方主题字体或小米兰亭 Pro，自动切换回系统默认字体（MiSans），并同步系统设置页字体选中状态与主题运行时配置。
 - **双重防砖保护与三态状态显示**

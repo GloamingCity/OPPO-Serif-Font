@@ -162,8 +162,8 @@ case "$CMD" in
 
     switch_default_font)
         osf_switch_to_default_misans
-        osf_log "WebUI: switched system font back to default MiSans"
-        emit_status_json "已切换至系统默认字体（MiSans 已由 OPPO Serif 接管），重启后完全生效" true
+        osf_log "WebUI: cleared third-party theme font and reset to default slot"
+        emit_status_json "已清除第三方主题字体并重置为默认槽位（由 OPPO Serif 接管），重启后生效" true
         ;;
 
     recheck)
