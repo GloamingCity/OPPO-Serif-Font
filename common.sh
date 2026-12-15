@@ -220,6 +220,7 @@ osf_enter_incompatible() {
     rm -f "$OSF_STATE_DIR/last_fuse.info" "$OSF_STATE_DIR/boot_pending" 2>/dev/null
     touch "$MODDIR/skip_mount" 2>/dev/null
     osf_clear_mount_tree
+    osf_restore_gms_google_sans
     osf_set_status "incompat"
 }
 
@@ -240,6 +241,7 @@ osf_enter_fused_skip() {
     rm -f "$OSF_STATE_DIR/boot_pending" "$OSF_STATE_DIR/incompat_reason" 2>/dev/null
     touch "$MODDIR/skip_mount" 2>/dev/null
     osf_clear_mount_tree
+    osf_restore_gms_google_sans
     osf_set_status "fused"
 }
 
@@ -457,4 +459,76 @@ osf_switch_to_default_misans() {
             *) chcon u:object_r:theme_data_file:s0 "$rt_file" 2>/dev/null || true ;;
         esac
     fi
+}
+
+OSF_GMS_FONT_DIR="/data/data/com.google.android.gms/files/fonts/opentype"
+
+osf_chattr() {
+    if command -v chattr >/dev/null 2>&1; then
+        chattr "$@" 2>/dev/null
+    elif [ -x "/data/adb/ksu/bin/busybox" ]; then
+        /data/adb/ksu/bin/busybox chattr "$@" 2>/dev/null
+    elif [ -x "/data/adb/magisk/busybox" ]; then
+        /data/adb/magisk/busybox chattr "$@" 2>/dev/null
+    else
+        return 1
+    fi
+}
+
+osf_block_gms_google_sans() {
+    # Block GMS-downloaded Google Sans UI fonts so Google apps (e.g. Gemini) fall back to system OPPO Serif.
+    # Preserves Google_Sans_Code (monospace code blocks) and Noto_COLR_Emoji_Compat (emoji).
+    OSF_GMS_BLOCKED_COUNT=0
+    OSF_GMS_NEWLY_BLOCKED=0
+    [ -d "$OSF_GMS_FONT_DIR" ] || return 0
+
+    local f base owner perm
+    for f in "$OSF_GMS_FONT_DIR"/Google_Sans*.ttf; do
+        [ -f "$f" ] || continue
+        base="${f##*/}"
+        case "$base" in
+            Google_Sans_Code*) continue ;;
+        esac
+
+        owner="$(stat -c '%u:%g' "$f" 2>/dev/null)"
+        perm="$(stat -c '%a' "$f" 2>/dev/null)"
+        if [ "$owner" != "0:0" ] || [ "$perm" != "0" ]; then
+            osf_chattr -i "$f" || true
+            chown 0:0 "$f" 2>/dev/null || true
+            chmod 000 "$f" 2>/dev/null || true
+            osf_chattr +i "$f" || true
+            OSF_GMS_NEWLY_BLOCKED=$((OSF_GMS_NEWLY_BLOCKED + 1))
+        else
+            osf_chattr +i "$f" || true
+        fi
+        OSF_GMS_BLOCKED_COUNT=$((OSF_GMS_BLOCKED_COUNT + 1))
+    done
+    return 0
+}
+
+osf_restore_gms_google_sans() {
+    # Losslessly restore GMS Google Sans files to original GMS ownership, 0600 perms, and SELinux context.
+    OSF_GMS_RESTORED_COUNT=0
+    [ -d "$OSF_GMS_FONT_DIR" ] || return 0
+
+    local dir_owner dir_ctx f base
+    dir_owner="$(stat -c '%u:%g' "$OSF_GMS_FONT_DIR" 2>/dev/null)"
+    dir_ctx="$(ls -dZ "$OSF_GMS_FONT_DIR" 2>/dev/null | awk '{print $1}')"
+
+    for f in "$OSF_GMS_FONT_DIR"/Google_Sans*.ttf; do
+        [ -f "$f" ] || continue
+        base="${f##*/}"
+        case "$base" in
+            Google_Sans_Code*) continue ;;
+        esac
+
+        osf_chattr -i "$f" || true
+        chmod 0600 "$f" 2>/dev/null || true
+        [ -n "$dir_owner" ] && chown "$dir_owner" "$f" 2>/dev/null || true
+        case "$dir_ctx" in
+            u:object_r:*) chcon "$dir_ctx" "$f" 2>/dev/null || true ;;
+        esac
+        OSF_GMS_RESTORED_COUNT=$((OSF_GMS_RESTORED_COUNT + 1))
+    done
+    return 0
 }

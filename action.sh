@@ -11,7 +11,7 @@ LAYOUT_MODE="$(osf_detect_layout_mode)"
 STATUS_MODE="$(cat "$OSF_STATE_DIR/status_mode" 2>/dev/null || echo 'unknown')"
 
 echo "=========================================="
-echo "  OPPO Serif Font v1.0 - 诊断与状态查看器 "
+echo "  OPPO Serif Font v1.1 - 诊断与状态查看器 "
 echo "=========================================="
 echo "[环境信息]"
 echo "  系统版本 : $(osf_get_os_display)"
@@ -85,6 +85,11 @@ else
         echo "         如需恢复 OPPO Serif，请在「设置 -> 显示与亮度 -> 字体」切回默认 MiSans。"
     else
         echo "  当前已处于默认字体(MiSans)，已由 OPPO Serif 接管。"
+    fi
+    if [ -d "$OSF_GMS_FONT_DIR" ]; then
+        osf_block_gms_google_sans
+        echo "  GMS Google Sans 屏蔽数: $OSF_GMS_BLOCKED_COUNT (保留 Google_Sans_Code 与 Emoji)"
+        [ "$OSF_GMS_NEWLY_BLOCKED" -gt 0 ] && echo "  本次已补齐新下载的 GMS 字体: $OSF_GMS_NEWLY_BLOCKED 个（重启对应应用后生效）"
     fi
 fi
 

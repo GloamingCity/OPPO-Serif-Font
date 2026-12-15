@@ -5,7 +5,7 @@ SKIPUNZIP=0
 MODDIR="$MODPATH"
 
 ui_print "***************************************"
-ui_print "  OPPO Serif Font v1.0 by GloamingCity "
+ui_print "  OPPO Serif Font v1.1 by GloamingCity "
 ui_print "  HyperOS 4 Adaptive + Bootloop Guard  "
 ui_print "***************************************"
 
@@ -39,6 +39,14 @@ if osf_check_system_compat; then
             ui_print "- 说明: 默认字体 MiSans 已被覆盖成 OPPO Serif，重启后生效"
         else
             ui_print "- 当前已为系统默认字体(MiSans)，默认字体 MiSans 已被覆盖成 OPPO Serif，重启后生效"
+        fi
+
+        if [ -d "$OSF_GMS_FONT_DIR" ]; then
+            osf_block_gms_google_sans
+            if [ "$OSF_GMS_BLOCKED_COUNT" -gt 0 ]; then
+                osf_log "Install: blocked $OSF_GMS_BLOCKED_COUNT GMS Google Sans font(s) (newly=$OSF_GMS_NEWLY_BLOCKED)"
+                ui_print "- 已屏蔽 GMS Google Sans 字体 (${OSF_GMS_BLOCKED_COUNT} 个，保留代码等宽与 Emoji)"
+            fi
         fi
 
         osf_log "Install succeeded (meta=$META_NAME, mode=$LAYOUT_MODE, sc=$OSF_REAL_SC, latin=$OSF_REAL_LATIN, tc=$OSF_REAL_TC)"

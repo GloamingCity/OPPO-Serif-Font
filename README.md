@@ -11,7 +11,7 @@
 
 - **模块名称**：OPPO Serif Font
 - **模块 ID**：`oppo-serif-font`
-- **当前版本**：`1.0`
+- **当前版本**：`1.1`
 - **作者**：GloamingCity
 - **适用 Root 框架**：KernelSU（含 LKM / 元模块架构）、APatch、Magisk
 
@@ -27,6 +27,10 @@
 - **纯同名覆盖，零 XML 修改**
   - 不修改系统 `font_fallback.xml` / `fonts.xml`，具备良好的跨机型通用性与抗小版本 OTA 能力。
   - 自动识别当前挂载环境，兼容 **NoMount**（独立分区根路径 VFS 重定向）、**Hybrid Mount**、**Mountify**、**meta-overlayfs** 等常见挂载元模块及 Magisk 标准挂载。
+- **GMS Google Sans 精准屏蔽（Google 系应用统一）**
+  - 自动屏蔽 GMS 动态下载的 `Google_Sans`、`Google_Sans_Text`、`Google_Sans_Flex` 等西文字体，使 Gemini、Gmail、Play 商店等应用的输入框与界面西文/数字自然回退为 OPPO Serif。
+  - 保留 `Google_Sans_Code`（代码块等宽字体）、`Noto_COLR_Emoji_Compat`（新 Emoji）及系统原生 `Roboto-Regular.ttf`（斜体、窄体与音标兜底）。
+  - 模块卸载、不兼容跳过或防砖熔断时自动无损还原原厂属主、权限与 SELinux 上下文，无 GMS 设备自动静默跳过。
 - **安装自动切换默认字体**
   - 刷入时若检测到当前正在使用第三方主题字体或小米兰亭 Pro，自动切换回系统默认字体（MiSans），并同步系统设置页字体选中状态与主题运行时配置。
 - **双重防砖保护与三态状态显示**
