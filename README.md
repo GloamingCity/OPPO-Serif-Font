@@ -11,7 +11,7 @@
 
 - **模块名称**：OPPO Serif Font
 - **模块 ID**：`oppo-serif-font`
-- **当前版本**：`1.2`
+- **当前版本**：`1.2.1`
 - **作者**：GloamingCity
 - **适用 Root 框架**：KernelSU（含 LKM / 元模块架构）、APatch、Magisk
 
@@ -20,7 +20,7 @@
 ## 功能特性
 
 - **全局中英文与繁体替换**
-  - 替换系统默认简体中文字库 `MiSansVF.ttf`（完整 GB18030-2022 汉字集）、西文/数字/符号字库 `MiSansLatinVF.ttf`（纯非汉字子集，不影响日韩汉字字形）以及繁体中文字库 `MiSansTCVF.ttf`（硬链接共享主字库，不额外占用存储空间）。
+  - 替换系统默认简体中文字库 `MiSansVF.ttf`（完整 GB18030-2022 汉字集）、西文/数字/符号字库 `MiSansLatinVF.ttf`（纯非汉字子集，不影响日韩汉字字形）、繁体中文字库 `MiSansTCVF.ttf` 与旧版应用入口 `/system/fonts/DroidSans.ttf`（硬链接共享主字库，不额外占用存储空间）。
   - 保留系统原生 `MiSansL3.otf` 生僻字兜底与 `Roboto-Regular.ttf` 斜体/压缩体/音标回退，不影响锁屏时钟与相机水印字体。
 - **完整可变字重与排版支持**
   - 可变字重轴（`wght`）覆盖 HyperOS 150–700 区间（常规默认 330），支持系统字体大小调节、字体粗细无级调节与文本排版优化开关。
@@ -29,7 +29,7 @@
   - 自动识别当前挂载环境，兼容 **NoMount**（独立分区根路径 VFS 重定向）、**Hybrid Mount**、**Mountify**、**meta-overlayfs** 等常见挂载元模块及 Magisk 标准挂载。
 - **内置 WebUI 控制面板（配置持久化）**
   - 在 KernelSU / APatch 模块列表点击「打开」即可进入 WebUI 面板（支持系统深浅色自适应），配置持久化存储于 `/data/adb/oppo_serif_font/config.prop`（覆盖升级模块保留配置，卸载自动清理）。
-  - **屏蔽 GMS Google Sans 字体（默认开启，免重启生效）**：精准屏蔽 GMS 动态下载的 `Google_Sans`、`Google_Sans_Text`、`Google_Sans_Flex`，使 Gemini、Play 商店等应用的西文与数字回退为 OPPO Serif；保留 `Google_Sans_Code`（代码等宽）与 `Noto_COLR_Emoji_Compat`（Emoji）。切换后重启对应应用即刻生效；模块卸载、不兼容或防砖熔断时自动无损还原。
+  - **屏蔽 GMS Google Sans 字体（默认开启，免重启生效）**：精准屏蔽 GMS 动态下载的 `Google_Sans`、`Google_Sans_Text`、`Google_Sans_Flex`，使 Gemini、Play 商店等应用的西文与数字回退为 OPPO Serif；保留 `Google_Sans_Code`（代码等宽）与 `Noto_COLR_Emoji_Compat`（Emoji）。切换后重启对应应用即刻生效；模块**禁用、卸载、不兼容或防砖熔断**时均自动无损还原。
   - **覆盖系统等宽字体 `DroidSansMono.ttf`（默认开启，需重启生效）**：使 KernelSU 刷写日志等调用系统 `monospace` 的界面也显示 OPPO Serif；关闭后恢复原生等宽字体。
   - **可视化诊断与维护**：实时展示系统版本、元模块与 NoMount 注入点数、逐项兼容性体检、熔断记录与运行日志，并提供一键清除第三方主题字体与重新校验按钮。
 - **安装自动切换默认字体**

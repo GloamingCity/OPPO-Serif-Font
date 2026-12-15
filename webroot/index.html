@@ -396,7 +396,7 @@
     <div class="header">
       <div class="title-wrap">
         <h1 class="title">OPPO Serif Font</h1>
-        <span class="ver-pill" id="verPill">v1.2</span>
+        <span class="ver-pill" id="verPill">v1.2.1</span>
       </div>
       <button class="icon-btn" id="refreshBtn" onclick="loadStatus(true)">刷新</button>
     </div>
@@ -569,6 +569,7 @@
       { k: '主字体目标', v: compat.real_sc || '未检测到', ok: !!compat.real_sc },
       { k: '拉丁字体目标', v: compat.real_latin || '未检测到（可选）', ok: true },
       { k: '繁体字体目标', v: compat.real_tc || '未检测到（可选）', ok: true },
+      { k: 'DroidSans 入口', v: compat.real_droidsans || '未检测到（可选）', ok: true },
       { k: '等宽字体目标', v: compat.real_mono || '未检测到（可选）', ok: true },
       { k: '生效字体 XML', v: compat.active_xml || '未检测到', ok: !!compat.active_xml },
     ];
@@ -588,7 +589,7 @@
   }
 
   function renderState(data) {
-    document.getElementById('verPill').textContent = 'v' + (data.version || '1.2');
+    document.getElementById('verPill').textContent = 'v' + (data.version || '1.2.1');
 
     const banner = document.getElementById('statusBanner');
     const icon = document.getElementById('statusIcon');

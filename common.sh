@@ -10,6 +10,7 @@ OSF_LOG="$OSF_STATE_DIR/module.log"
 OSF_CONFIG_DIR="/data/adb/oppo_serif_font"
 OSF_CONFIG_FILE="$OSF_CONFIG_DIR/config.prop"
 OSF_GMS_FONT_DIR="/data/data/com.google.android.gms/files/fonts/opentype"
+OSF_DISABLE_GUARD="/data/adb/service.d/oppo-serif-font-guard.sh"
 
 # Default feature toggles (both enabled by default)
 BLOCK_GMS_FONTS=1
@@ -322,6 +323,11 @@ osf_check_system_compat() {
     OSF_REAL_LATIN="$(osf_resolve_real_font MiSansLatinVF.ttf)"
     OSF_REAL_TC="$(osf_resolve_real_font MiSansTCVF.ttf)"
     OSF_REAL_MONO="$(osf_resolve_real_font DroidSansMono.ttf)"
+    # Keep DroidSans.ttf literal path (do NOT readlink to Roboto-Regular.ttf so Roboto italics/condensed stay intact)
+    OSF_LITERAL_DROIDSANS=""
+    if [ -e "/system/fonts/DroidSans.ttf" ] || [ -L "/system/fonts/DroidSans.ttf" ]; then
+        OSF_LITERAL_DROIDSANS="/system/fonts/DroidSans.ttf"
+    fi
 
     # Ensure target partition path is mountable
     local mode
@@ -393,7 +399,12 @@ osf_build_mount_tree() {
         osf_link_font "$MODDIR/assets/MiSansVF.ttf" "$OSF_REAL_TC" "$mode" || return 1
     fi
 
-    # 4. Optional Monospace override (DroidSansMono.ttf -> hardlink to full OPPO Serif VF covering both Latin & CJK)
+    # 4. Legacy DroidSans.ttf alignment with ColorOS (hardlink directly at /system/fonts/DroidSans.ttf without touching Roboto-Regular.ttf)
+    if [ -n "$OSF_LITERAL_DROIDSANS" ]; then
+        osf_link_font "$MODDIR/assets/MiSansVF.ttf" "$OSF_LITERAL_DROIDSANS" "$mode" || return 1
+    fi
+
+    # 5. Optional Monospace override (DroidSansMono.ttf -> hardlink to full OPPO Serif VF covering both Latin & CJK)
     if [ "$REPLACE_MONOSPACE" = "1" ] && [ -n "$OSF_REAL_MONO" ]; then
         osf_link_font "$MODDIR/assets/MiSansVF.ttf" "$OSF_REAL_MONO" "$mode" || return 1
     fi
@@ -405,7 +416,7 @@ osf_build_mount_tree() {
         fi
     done
 
-    printf '%s|%s|%s|%s|%s|%s\n' "$mode" "$OSF_REAL_SC" "$OSF_REAL_LATIN" "$OSF_REAL_TC" "$REPLACE_MONOSPACE" "$OSF_REAL_MONO" > "$OSF_STATE_DIR/layout_sig" 2>/dev/null
+    printf '%s|%s|%s|%s|%s|%s|%s\n' "$mode" "$OSF_REAL_SC" "$OSF_REAL_LATIN" "$OSF_REAL_TC" "$OSF_LITERAL_DROIDSANS" "$REPLACE_MONOSPACE" "$OSF_REAL_MONO" > "$OSF_STATE_DIR/layout_sig" 2>/dev/null
     return 0
 }
 
@@ -590,4 +601,60 @@ osf_restore_gms_google_sans() {
         OSF_GMS_RESTORED_COUNT=$((OSF_GMS_RESTORED_COUNT + 1))
     done
     return 0
+}
+
+osf_install_disable_guard() {
+    # Install a tiny service.d hook so disabling (not uninstalling) this module also auto-restores GMS fonts on reboot.
+    mkdir -p "/data/adb/service.d" 2>/dev/null || return 0
+    cat > "$OSF_DISABLE_GUARD.tmp" <<'EOF'
+#!/system/bin/sh
+# Auto-restore guard for oppo-serif-font when module is disabled or removed.
+MODDIR="/data/adb/modules/oppo-serif-font"
+GMS_DIR="/data/data/com.google.android.gms/files/fonts/opentype"
+
+if [ -d "$MODDIR" ] && [ ! -f "$MODDIR/disable" ] && [ ! -f "$MODDIR/remove" ]; then
+    exit 0
+fi
+
+if [ -d "$GMS_DIR" ]; then
+    CHATTR=""
+    if command -v chattr >/dev/null 2>&1; then
+        CHATTR="chattr"
+    elif [ -x "/data/adb/ksu/bin/busybox" ]; then
+        CHATTR="/data/adb/ksu/bin/busybox chattr"
+    elif [ -x "/data/adb/magisk/busybox" ]; then
+        CHATTR="/data/adb/magisk/busybox chattr"
+    fi
+    DIR_OWNER="$(stat -c '%u:%g' "$GMS_DIR" 2>/dev/null)"
+    DIR_CTX="$(ls -dZ "$GMS_DIR" 2>/dev/null | awk '{print $1}')"
+    for f in "$GMS_DIR"/Google_Sans*.ttf; do
+        [ -f "$f" ] || continue
+        case "${f##*/}" in
+            Google_Sans_Code*) continue ;;
+        esac
+        OWNER="$(stat -c '%u:%g' "$f" 2>/dev/null)"
+        PERM="$(stat -c '%a' "$f" 2>/dev/null)"
+        if [ "$OWNER" = "0:0" ] || [ "$PERM" = "0" ]; then
+            [ -n "$CHATTR" ] && $CHATTR -i "$f" 2>/dev/null || true
+            chmod 0600 "$f" 2>/dev/null || true
+            [ -n "$DIR_OWNER" ] && chown "$DIR_OWNER" "$f" 2>/dev/null || true
+            case "$DIR_CTX" in
+                u:object_r:*) chcon "$DIR_CTX" "$f" 2>/dev/null || true ;;
+            esac
+        fi
+    done
+fi
+
+if [ ! -d "$MODDIR" ]; then
+    rm -f "$0" 2>/dev/null
+fi
+exit 0
+EOF
+    mv -f "$OSF_DISABLE_GUARD.tmp" "$OSF_DISABLE_GUARD" 2>/dev/null
+    chmod 0755 "$OSF_DISABLE_GUARD" 2>/dev/null
+    chown 0:0 "$OSF_DISABLE_GUARD" 2>/dev/null
+}
+
+osf_remove_disable_guard() {
+    rm -f "$OSF_DISABLE_GUARD" 2>/dev/null
 }

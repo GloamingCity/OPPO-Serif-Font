@@ -46,7 +46,7 @@ rm -f "$OSF_STATE_DIR/last_fuse.info" "$OSF_STATE_DIR/incompat_reason" 2>/dev/nu
 
 # 4. Sync mount tree dynamically (handles OTA path changes, REPLACE_MONOSPACE toggle & metamodule switches)
 CUR_MODE="$(osf_detect_layout_mode)"
-WANT_SIG="$CUR_MODE|$OSF_REAL_SC|$OSF_REAL_LATIN|$OSF_REAL_TC|$REPLACE_MONOSPACE|$OSF_REAL_MONO"
+WANT_SIG="$CUR_MODE|$OSF_REAL_SC|$OSF_REAL_LATIN|$OSF_REAL_TC|$OSF_LITERAL_DROIDSANS|$REPLACE_MONOSPACE|$OSF_REAL_MONO"
 OLD_SIG="$(cat "$OSF_STATE_DIR/layout_sig" 2>/dev/null)"
 
 NEED_REBUILD=0

@@ -5,7 +5,7 @@ SKIPUNZIP=0
 MODDIR="$MODPATH"
 
 ui_print "***************************************"
-ui_print "  OPPO Serif Font v1.2 by GloamingCity "
+ui_print "  OPPO Serif Font v1.2.1 by GloamingCity"
 ui_print "  HyperOS 4 Adaptive + WebUI + Guard   "
 ui_print "***************************************"
 
@@ -28,6 +28,7 @@ if osf_check_system_compat; then
     ui_print "- 目标主字体: $OSF_REAL_SC"
     [ -n "$OSF_REAL_LATIN" ] && ui_print "- 目标拉丁字体: $OSF_REAL_LATIN"
     [ -n "$OSF_REAL_TC" ] && ui_print "- 目标繁体字体: $OSF_REAL_TC"
+    [ -n "$OSF_LITERAL_DROIDSANS" ] && ui_print "- 兼容映射入口: $OSF_LITERAL_DROIDSANS (不改动 Roboto-Regular)"
     [ "$REPLACE_MONOSPACE" = "1" ] && [ -n "$OSF_REAL_MONO" ] && ui_print "- 目标等宽字体: $OSF_REAL_MONO"
     ui_print "- 生效配置文件: $OSF_ACTIVE_XML"
 
@@ -57,7 +58,9 @@ if osf_check_system_compat; then
             fi
         fi
 
-        osf_log "Install succeeded (meta=$META_NAME, mode=$LAYOUT_MODE, sc=$OSF_REAL_SC, latin=$OSF_REAL_LATIN, tc=$OSF_REAL_TC, mono=$REPLACE_MONOSPACE)"
+        osf_install_disable_guard
+
+        osf_log "Install succeeded (meta=$META_NAME, mode=$LAYOUT_MODE, sc=$OSF_REAL_SC, latin=$OSF_REAL_LATIN, tc=$OSF_REAL_TC, droidsans=$OSF_LITERAL_DROIDSANS, mono=$REPLACE_MONOSPACE)"
         ui_print "- [OK] 模块配置完成！重启生效，可在 KSU 模块页点击「打开」进入 WebUI"
     else
         osf_enter_incompatible "安装阶段构建字体挂载树失败"

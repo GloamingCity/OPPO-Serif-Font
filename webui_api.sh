@@ -99,6 +99,7 @@ emit_status_json() {
     printf '"real_sc":"%s",' "$(json_esc "$OSF_REAL_SC")"
     printf '"real_latin":"%s",' "$(json_esc "$OSF_REAL_LATIN")"
     printf '"real_tc":"%s",' "$(json_esc "$OSF_REAL_TC")"
+    printf '"real_droidsans":"%s",' "$(json_esc "$OSF_LITERAL_DROIDSANS")"
     printf '"real_mono":"%s",' "$(json_esc "$OSF_REAL_MONO")"
     printf '"active_xml":"%s",' "$(json_esc "$OSF_ACTIVE_XML")"
     printf '"fail_reason":"%s"' "$(json_esc "$fail_reason")"
@@ -149,14 +150,13 @@ case "$CMD" in
             REPLACE_MONOSPACE=0
         fi
         osf_save_config
-        if osf_check_system_compat && [ ! -f "$MODDIR/skip_mount" ]; then
-            osf_build_mount_tree
-        fi
-        osf_log "WebUI: set REPLACE_MONOSPACE=$REPLACE_MONOSPACE (reboot required)"
+        # Do NOT mutate active mounted directories during live runtime (prevents ENOENT under NoMount).
+        # post-fs-data.sh will cleanly rebuild the mount tree before metamodule injection on next reboot.
+        osf_log "WebUI: set REPLACE_MONOSPACE=$REPLACE_MONOSPACE (will apply on next reboot)"
         if [ "$REPLACE_MONOSPACE" = "1" ]; then
-            emit_status_json "已开启等宽字体覆盖（DroidSansMono），请重启手机使其生效" true
+            emit_status_json "已开启等宽字体覆盖（DroidSansMono），重启手机后生效" true
         else
-            emit_status_json "已关闭等宽字体覆盖，请重启手机恢复系统原生等宽字体" true
+            emit_status_json "已关闭等宽字体覆盖，重启手机后恢复系统原生等宽字体" true
         fi
         ;;
 
@@ -168,17 +168,29 @@ case "$CMD" in
 
     recheck)
         if osf_check_system_compat; then
-            if osf_build_mount_tree; then
-                rm -f "$MODDIR/skip_mount" "$OSF_STATE_DIR/last_fuse.info" "$OSF_STATE_DIR/boot_pending" "$OSF_STATE_DIR/incompat_reason" 2>/dev/null
+            if [ -f "$MODDIR/skip_mount" ]; then
+                # Module is currently unmounted (fused/incompat): safe to rebuild mount tree now
+                if osf_build_mount_tree; then
+                    rm -f "$MODDIR/skip_mount" "$OSF_STATE_DIR/last_fuse.info" "$OSF_STATE_DIR/boot_pending" "$OSF_STATE_DIR/incompat_reason" 2>/dev/null
+                    osf_set_status "ok"
+                    if [ "$BLOCK_GMS_FONTS" = "1" ] && [ -d "$OSF_GMS_FONT_DIR" ]; then
+                        osf_block_gms_google_sans
+                    fi
+                    osf_log "WebUI: manual recheck PASSED (was skipped), mount tree rebuilt"
+                    emit_status_json "兼容性校验通过，熔断标记已清除，重启后将重新尝试挂载" true
+                else
+                    osf_enter_incompatible "重建字体挂载树失败"
+                    emit_status_json "重建挂载树失败，已保持跳过挂载" false
+                fi
+            else
+                # Module is already mounted and active: read-only verification only, never rm -rf live mount dirs
+                rm -f "$OSF_STATE_DIR/last_fuse.info" "$OSF_STATE_DIR/incompat_reason" 2>/dev/null
                 osf_set_status "ok"
                 if [ "$BLOCK_GMS_FONTS" = "1" ] && [ -d "$OSF_GMS_FONT_DIR" ]; then
                     osf_block_gms_google_sans
                 fi
-                osf_log "WebUI: manual recheck PASSED, mount tree ready"
-                emit_status_json "兼容性校验通过，熔断标记已清除，重启后将重新尝试挂载" true
-            else
-                osf_enter_incompatible "重建字体挂载树失败"
-                emit_status_json "重建挂载树失败，已保持跳过挂载" false
+                osf_log "WebUI: live compatibility recheck PASSED"
+                emit_status_json "兼容性校验通过，当前模块运行正常" true
             fi
         else
             osf_enter_incompatible "$OSF_FAIL_REASON"

@@ -24,6 +24,9 @@ if [ "$(getprop sys.boot_completed 2>/dev/null)" = "1" ]; then
     fi
     osf_sync_desc_from_status
 
+    # Ensure disable-auto-restore guard is present in /data/adb/service.d
+    osf_install_disable_guard
+
     # Apply GMS Google Sans policy when module is active
     if [ ! -f "$MODDIR/skip_mount" ] && [ -d "$OSF_GMS_FONT_DIR" ]; then
         if [ "$BLOCK_GMS_FONTS" = "1" ]; then
